@@ -5,7 +5,7 @@ interface Producto {
   title: string;
   price: number;
   description: string;
-  image: string;
+  thumbnail: string;
   category: string;
 }
 
@@ -15,13 +15,11 @@ export default async function LandingNavidena() {
   try {
     const res = await fetch(`${process.env.API_URL}/products?limit=6`, {
       cache: "no-store",
-      headers: {
-        "User-Agent": "Mozilla/5.0",
-      },
     });
 
     if (res.ok) {
-      productos = await res.json();
+      const data = await res.json();
+      productos = data.products || [];
     }
   } catch (error) {
     console.error("Error al conectar con la API:", error);
@@ -66,7 +64,7 @@ export default async function LandingNavidena() {
                 <div>
                   <div className="h-48 w-full bg-white rounded-xl p-4 mb-4 flex items-center justify-center">
                     <img
-                      src={item.image}
+                      src={item.thumbnail}
                       alt={item.title}
                       className="max-h-full max-w-full object-contain"
                     />

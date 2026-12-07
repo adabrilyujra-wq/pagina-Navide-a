@@ -18,17 +18,20 @@ type PageProps = {
 
 async function getProducts(): Promise<Product[]> {
   try {
-    const res = await fetch(`${process.env.API_URL}/products?limit=6`, {
+    const baseUrl = process.env.API_URL;
+    if (!baseUrl) return [];
+
+    const res = await fetch(`${baseUrl}/products/search?q=plant&limit=6`, {
       cache: "no-store",
     });
     if (!res.ok) return [];
+
     const data = await res.json();
     return Array.isArray(data?.products) ? (data.products as Product[]) : [];
   } catch {
     return [];
   }
 }
-
 const formatPrice = (value: number) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",

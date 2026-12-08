@@ -21,33 +21,15 @@ async function getProducts(): Promise<Product[]> {
     const baseUrl = process.env.API_URL;
     if (!baseUrl) return [];
 
-    const res = await fetch(`${baseUrl}/products?limit=30`, {
+    const res = await fetch(`${baseUrl}/products`, {
       cache: "no-store",
     });
     if (!res.ok) return [];
 
     const data = await res.json();
-    const items: Product[] = Array.isArray(data?.products)
-      ? (data.products as Product[])
-      : [];
-
-    const keywords = [
-      "plant",
-      "garden",
-      "seed",
-      "herb",
-      "flower",
-      "pot",
-      "soil",
-      "tree",
-    ];
-
-    return items
-      .filter((p) => {
-        const texto = `${p.title} ${p.description} ${p.category}`.toLowerCase();
-        return keywords.some((k) => texto.includes(k));
-      })
-      .slice(0, 6);
+    if (Array.isArray(data)) return data as Product[];
+    if (Array.isArray(data?.products)) return data.products as Product[];
+    return [];
   } catch {
     return [];
   }

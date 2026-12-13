@@ -1,16 +1,12 @@
 import Link from "next/link";
 import TuPrimeraPlanta from "@/components/TuPrimeraPlanta";
+import Navbar from "@/components/Navbar";
+import Logo from "@/components/Logo";
+import AddToCartButton from "@/components/AddToCartButton";
+import { formatPrice, prettyCategory } from "@/lib/format";
+import type { Product } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-
-type Product = {
-  id: number;
-  title: string;
-  price: number;
-  description: string;
-  thumbnail: string;
-  category: string;
-};
 
 type PageProps = {
   searchParams: Promise<{ categoria?: string | string[] }>;
@@ -34,14 +30,6 @@ async function getProducts(): Promise<Product[]> {
     return [];
   }
 }
-const formatPrice = (value: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(value);
-
-const prettyCategory = (c: string) => c.replace(/-/g, " ");
-
 const guia = [
   {
     n: "01",
@@ -74,51 +62,7 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <div className="min-h-screen bg-[#F8F3EA] text-[#173D2B] antialiased selection:bg-[#E5ABBC]/60 selection:text-[#173D2B]">
-      {/* NAVBAR */}
-      <header className="sticky top-0 z-50 border-b border-[#173D2B]/10 bg-[#F8F3EA]/85 backdrop-blur">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <a href="#inicio" className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E5ABBC]" />
-            <span className="font-serif text-lg font-semibold tracking-[0.25em]">
-              AGRO<span className="text-[#E5ABBC]">CLICK</span>
-            </span>
-          </a>
-
-          <ul className="hidden items-center gap-10 text-sm tracking-wide md:flex">
-            <li>
-              <a
-                href="#catalogo"
-                className="border-b border-transparent pb-0.5 transition hover:border-[#E5ABBC]"
-              >
-                Catálogo
-              </a>
-            </li>
-            <li>
-              <a
-                href="#tu-primera-planta"
-                className="border-b border-transparent pb-0.5 transition hover:border-[#E5ABBC]"
-              >
-                Tu Primera Planta
-              </a>
-            </li>
-            <li>
-              <a
-                href="#guia"
-                className="border-b border-transparent pb-0.5 transition hover:border-[#E5ABBC]"
-              >
-                Guía de cultivo
-              </a>
-            </li>
-          </ul>
-
-          <a
-            href="#catalogo"
-            className="rounded-full border border-[#173D2B] px-5 py-2 text-sm tracking-wide transition hover:bg-[#173D2B] hover:text-[#F8F3EA]"
-          >
-            Ver colección
-          </a>
-        </nav>
-      </header>
+      <Navbar />
 
       <main>
         {/* HERO */}
@@ -240,7 +184,7 @@ export default async function Page({ searchParams }: PageProps) {
                     <div className="relative aspect-square overflow-hidden rounded-2xl border border-[#173D2B]/10 bg-white/60">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={item.thumbnail}
+                        src={item.thumbnail ?? item.image}
                         alt={item.title}
                         loading="lazy"
                         className="h-full w-full object-contain p-8 transition duration-500 group-hover:scale-105"
@@ -262,12 +206,7 @@ export default async function Page({ searchParams }: PageProps) {
                         <p className="font-serif text-xl">
                           {formatPrice(item.price)}
                         </p>
-                        <button
-                          type="button"
-                          className="rounded-full border border-[#173D2B] px-5 py-2 text-sm tracking-wide transition hover:bg-[#173D2B] hover:text-[#F8F3EA] active:scale-95"
-                        >
-                          Añadir
-                        </button>
+                        <AddToCartButton product={item} />
                       </div>
                     </div>
                   </article>
@@ -341,7 +280,7 @@ export default async function Page({ searchParams }: PageProps) {
         <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#E5ABBC]" />
+              <Logo className="h-10 w-9" />
               <span className="font-serif text-lg font-semibold tracking-[0.25em]">
                 AGRO<span className="text-[#E5ABBC]">CLICK</span>
               </span>

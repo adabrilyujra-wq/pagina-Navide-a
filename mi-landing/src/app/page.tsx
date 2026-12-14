@@ -1,4 +1,6 @@
+
 import Link from "next/link";
+import Resenas from "@/components/Resenas";
 import TuPrimeraPlanta from "@/components/TuPrimeraPlanta";
 import Navbar from "@/components/Navbar";
 import Logo from "@/components/Logo";
@@ -30,6 +32,7 @@ async function getProducts(): Promise<Product[]> {
     return [];
   }
 }
+
 const guia = [
   {
     n: "01",
@@ -273,6 +276,10 @@ export default async function Page({ searchParams }: PageProps) {
             </div>
           </div>
         </section>
+
+        {/* SISTEMA DE RESEÑAS */}
+        <Resenas />
+
       </main>
 
       {/* FOOTER */}
@@ -309,6 +316,11 @@ export default async function Page({ searchParams }: PageProps) {
               <li>
                 <a href="#guia" className="transition hover:text-[#173D2B]/60">
                   Guía de cultivo
+                </a>
+              </li>
+              <li>
+                <a href="#resenas" className="transition hover:text-[#173D2B]/60">
+                  Opiniones
                 </a>
               </li>
             </ul>

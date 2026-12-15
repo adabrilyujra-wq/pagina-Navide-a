@@ -24,3 +24,27 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ───────── Animaciones suaves de entrada y hover ───────── */
+@keyframes agroFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.agro-entrada {
+  animation: agroFadeIn 0.8s ease-out both;
+}
+
+/* Elevado suave al pasar el mouse sobre tarjetas principales */
+.agro-elevar {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.agro-elevar:hover {
+  transform: translateY(-4px);
+}

@@ -20,8 +20,11 @@ export type CartItem = {
 export type Order = {
   id: string;
   date: string;
+  customer: { name: string; email: string };
   items: CartItem[];
   total: number;
+  emailStatus: "pending" | "sent" | "failed";
+  local?: boolean;
 };
 
 export type User = {

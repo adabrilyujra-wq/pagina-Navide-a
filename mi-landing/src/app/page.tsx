@@ -69,7 +69,7 @@ export default async function Page({ searchParams }: PageProps) {
 
       <main>
         {/* HERO */}
-        <section id="inicio" className="px-6 pb-16 pt-16 sm:pt-24">
+        <section id="inicio" className="px-6 pb-16 pt-16 sm:pt-24 agro-entrada">
           <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[1.4fr_1fr]">
             <div>
               <span className="inline-block rounded-full bg-[#E5ABBC] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.2em]">
@@ -141,7 +141,7 @@ export default async function Page({ searchParams }: PageProps) {
         </section>
 
         {/* CATÁLOGO */}
-        <section id="catalogo" className="scroll-mt-20 px-6 py-20">
+        <section id="catalogo" className="scroll-mt-20 px-6 py-20 agro-entrada">
           <div className="mx-auto max-w-6xl">
             <div className="flex flex-col gap-6 border-b border-[#173D2B]/15 pb-8 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -182,8 +182,12 @@ export default async function Page({ searchParams }: PageProps) {
 
             {visibles.length > 0 ? (
               <div className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-                {visibles.map((item) => (
-                  <article key={item.id} className="group flex flex-col">
+                {visibles.map((item, i) => (
+                  <article
+                    key={`${item.id ?? "prod"}-${i}`}
+                    className={`group flex flex-col agro-entrada agro-elevar`}
+                    style={{ animationDelay: `${i * 0.05}s` }}
+                  >
                     <div className="relative aspect-square overflow-hidden rounded-2xl border border-[#173D2B]/10 bg-white/60">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -254,7 +258,7 @@ export default async function Page({ searchParams }: PageProps) {
         <TuPrimeraPlanta />
 
         {/* GUÍA DE CULTIVO */}
-        <section id="guia" className="scroll-mt-20 px-6 py-24">
+        <section id="guia" className="scroll-mt-20 px-6 py-24 agro-entrada">
           <div className="mx-auto max-w-6xl">
             <p className="text-xs font-medium uppercase tracking-[0.25em] text-[#173D2B]/60">
               Guía de cultivo
@@ -350,6 +354,12 @@ export default async function Page({ searchParams }: PageProps) {
 
         <div className="mx-auto mt-14 flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-[#173D2B]/15 pt-8 text-xs text-[#173D2B]/60 sm:flex-row">
           <p>© 2026 AGROCLICK. Todos los derechos reservados.</p>
+          <a
+            href="/admin/login"
+            className="text-xs underline decoration-[#E5ABBC] decoration-1 underline-offset-4 text-[#173D2B]/50 hover:text-[#173D2B] hover:decoration-[#173D2B] transition"
+          >
+            Iniciar sesión como Administrador
+          </a>
           <p>Cultivar es un acto de paciencia</p>
         </div>
       </footer>

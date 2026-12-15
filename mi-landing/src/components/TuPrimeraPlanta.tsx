@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 
 const GREEN = "#173D2B";
 const PINK = "#E5ABBC";
@@ -531,6 +531,45 @@ export default function TuPrimeraPlanta() {
       ? `${seed} · ${STAGE_LABELS[stage]}`
       : STAGE_LABELS[0];
 
+  /* ───────────────────────── Audio ambiental ───────────────────────── */
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.pause();
+        audio.src = "";
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  const toggleAudio = async () => {
+    try {
+      let audio = audioRef.current;
+      if (!audio) {
+        audio = new Audio("/audio/pvz-music.mp3");
+        audio.preload = "metadata";
+        audio.onerror = () => {
+          // El archivo de audio aún no está disponible: fallo silencioso, no romper la página
+        };
+        audio.onended = () => setIsPlaying(false);
+        audioRef.current = audio;
+      }
+      if (isPlaying) {
+        audio.pause();
+        setIsPlaying(false);
+      } else {
+        await audio.play();
+        setIsPlaying(true);
+      }
+    } catch {
+      // Navegador bloqueó la reproducción o el archivo no existe: fallo silencioso
+    }
+  };
+
   return (
     <section
       id="tu-primera-planta"
@@ -564,9 +603,35 @@ export default function TuPrimeraPlanta() {
               >
                 {activeNeglect ? "Simulación de descuido" : "Tu maceta"}
               </span>
-              <span className="text-xs text-[#173D2B]/60">
-                {stage} de 4 pasos
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-[#173D2B]/60">
+                  {stage} de 4 pasos
+                </span>
+              <button
+                type="button"
+                onClick={toggleAudio}
+                aria-pressed={isPlaying}
+                aria-label={isPlaying ? "Pausar música" : "Reproducir música"}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium tracking-wide transition all ${isPlaying ? "bg-[#173D2B] border-[#173D2B] text-[#F8F3EA] hover:bg-[#173D2B]/90 active:scale-95" : "border-[#173D2B]/30 text-[#173D2B] hover:bg-[#173D2B] hover:text-[#F8F3EA] active:scale-95"}`}
+              >
+                {isPlaying ? (
+                  <>
+                    <svg className="h-3 w-3 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M10 6h4v12h-4z" />
+                      <path d="M18 6h4v12h-4z" />
+                    </svg>
+                    Pausar
+                  </>
+                ) : (
+                  <>
+                    <svg className="h-3 w-3 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M8 5v14l11.5-7z" />
+                    </svg>
+                    Reproducir
+                  </>
+                )}
+              </button>
+              </div>
             </div>
 
             <div className="mt-6" aria-live="polite">

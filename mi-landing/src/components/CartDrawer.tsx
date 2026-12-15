@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "./CartProvider";
 import { useAuth } from "./AuthProvider";
@@ -10,8 +9,11 @@ import { formatPrice, prettyCategory } from "@/lib/format";
 export default function CartDrawer() {
   const { items, total, isOpen, closeCart, setQty, removeItem, checkout } = useCart();
   const { user } = useAuth();
-  const router = useRouter();
   const [done, setDone] = useState<string | null>(null);
+  const [showGuest, setShowGuest] = useState(false);
+  const [gName, setGName] = useState("");
+  const [gEmail, setGEmail] = useState("");
+  const [guestError, setGuestError] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
@@ -24,14 +26,30 @@ export default function CartDrawer() {
     if (!isOpen) setDone(null);
   }, [isOpen]);
 
-  const handleCheckout = () => {
-    if (!user) {
-      closeCart();
-      router.push("/login?next=/dashboard");
+  const handleCheckout = async () => {
+    if (user) {
+      setShowGuest(false);
+      const result = await checkout({ name: user.name, email: user.email });
+      if (result.order) setDone(result.order.id);
       return;
     }
-    const order = checkout(user.email);
-    if (order) setDone(order.id);
+    setShowGuest(true);
+  };
+
+  const handleGuestCheckout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setGuestError("");
+    if (!gName.trim()) {
+      setGuestError("Escribe tu nombre.");
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(gEmail.trim())) {
+      setGuestError("Correo no válido.");
+      return;
+    }
+    const result = await checkout({ name: gName.trim(), email: gEmail.trim() });
+    if (result.order) setDone(result.order.id);
+    else setGuestError("No se pudo registrar la compra. Intenta de nuevo.");
   };
 
   return (
@@ -64,6 +82,46 @@ export default function CartDrawer() {
             >
               Ver mi panel
             </Link>
+          </div>
+        ) : showGuest ? (
+          <div className="flex-1 px-8 pb-8">
+            <h3 className="font-serif text-2xl mb-2">Datos para la factura</h3>
+            <p className="mb-6 text-sm text-[#173D2B]/70">
+              Ingresa tu nombre y correo para recibir la factura de tu compra.
+            </p>
+            <form onSubmit={handleGuestCheckout} className="space-y-3">
+              <input
+                className="w-full rounded-xl border border-[#173D2B]/20 bg-white/70 px-4 py-3 text-sm outline-none transition focus:border-[#173D2B]"
+                placeholder="Nombre completo"
+                value={gName}
+                onChange={(e) => setGName(e.target.value)}
+                autoComplete="name"
+                required
+              />
+              <input
+                className="w-full rounded-xl border border-[#173D2B]/20 bg-white/70 px-4 py-3 text-sm outline-none transition focus:border-[#173D2B]"
+                type="email"
+                placeholder="Correo electrónico"
+                value={gEmail}
+                onChange={(e) => setGEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
+              {guestError && <p role="alert" className="text-sm text-red-700">{guestError}</p>}
+              <button
+                type="submit"
+                className="w-full rounded-full bg-[#173D2B] px-7 py-3 text-sm tracking-wide text-[#F8F3EA] transition hover:bg-[#173D2B]/90"
+              >
+                Confirmar compra
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGuest(false)}
+                className="mt-3 text-xs underline decoration-[#E5ABBC] decoration-2 underline-offset-8"
+              >
+                ¿Ya tienes cuenta? Ingresar
+              </button>
+            </form>
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
@@ -112,7 +170,7 @@ export default function CartDrawer() {
                 onClick={handleCheckout}
                 className="mt-4 w-full rounded-full bg-[#173D2B] px-7 py-3 text-sm tracking-wide text-[#F8F3EA] transition hover:bg-[#173D2B]/90"
               >
-                {user ? "Finalizar pedido" : "Ingresar para finalizar"}
+                {user ? "Finalizar pedido" : "Ingresar datos para comprar"}
               </button>
             </div>
           </>
